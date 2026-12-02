@@ -1,0 +1,23 @@
+[package]
+name = "l2-meta-harness-rs"
+version = "1.1.0"
+edition = "2021"
+license = "MIT"
+description = "Pure safe Rust single-pass directory walker and streaming UTF-8 token/byte/char counter"
+
+[lib]
+name = "l2_meta_harness_rs"
+path = "src/lib.rs"
+crate-type = ["rlib"]
+
+[[bin]]
+name = "l2-meta-harness-rs"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
