@@ -1,10 +1,10 @@
-"""Unit tests for l2_meta_harness bug fixes and core ceilings."""
+"""Unit tests for metaharness bug fixes and core ceilings."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from l2_meta_harness import (
+from metaharness import (
     MAX_HOOK_CHARS,
     MAX_SKILL_BYTES,
     EvalResult,
@@ -16,7 +16,7 @@ from l2_meta_harness import (
 
 
 def test_exports_and_version() -> None:
-    assert __version__ == "1.1.0"
+    assert __version__ == "1.1.1"
     assert MAX_HOOK_CHARS == 8_000
     assert MAX_SKILL_BYTES == 24_576
     hook = OversizedHook(path="hooks/pre.py", char_count=8001)

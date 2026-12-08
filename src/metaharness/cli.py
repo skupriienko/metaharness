@@ -1,10 +1,10 @@
-"""CLI interface for l2-meta-harness."""
+"""CLI interface for metaharness."""
 
 import argparse
 import json
 import sys
 
-from l2_meta_harness.eval import MetaHarness
+from metaharness.eval import MetaHarness
 
 
 def main() -> None:

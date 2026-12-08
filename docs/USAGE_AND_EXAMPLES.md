@@ -3,7 +3,7 @@
 ## Python API
 
 ```python
-from l2_meta_harness import MetaHarness
+from metaharness import MetaHarness
 
 report = MetaHarness(".").eval()
 if report.status == "DRIFT":

@@ -1,6 +1,6 @@
-"""l2-meta-harness: Level-2 Recursive Meta-Harness & Drift Evaluator."""
+"""metaharness: Level-2 Recursive Meta-Harness & Drift Evaluator."""
 
-from l2_meta_harness.eval import (
+from metaharness.eval import (
     MAX_HOOK_CHARS,
     MAX_RULE_FILE_BYTES,
     MAX_RULES_TOKENS,
@@ -11,7 +11,7 @@ from l2_meta_harness.eval import (
     OversizedSkill,
 )
 
-__version__ = "1.1.0"
+__version__ = "1.1.1"
 
 __all__ = [
     "MAX_HOOK_CHARS",

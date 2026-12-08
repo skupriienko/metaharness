@@ -6,7 +6,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from l2_meta_harness import MetaHarness
+from metaharness import MetaHarness
 
 
 def main() -> None:

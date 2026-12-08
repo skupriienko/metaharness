@@ -43,7 +43,7 @@ jobs:
 
     - name: Type check (Mypy)
       run: |
-        mypy --strict src/l2_meta_harness
+        mypy --strict src/metaharness
 
     - name: Run test suite
       run: |

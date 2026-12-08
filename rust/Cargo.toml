@@ -1,17 +1,17 @@
 [package]
-name = "l2-meta-harness-rs"
-version = "1.1.0"
+name = "metaharness-rs"
+version = "1.1.1"
 edition = "2021"
 license = "MIT"
 description = "Pure safe Rust single-pass directory walker and streaming UTF-8 token/byte/char counter"
 
 [lib]
-name = "l2_meta_harness_rs"
+name = "metaharness_rs"
 path = "src/lib.rs"
 crate-type = ["rlib"]
 
 [[bin]]
-name = "l2-meta-harness-rs"
+name = "metaharness-rs"
 path = "src/main.rs"
 
 [dependencies]

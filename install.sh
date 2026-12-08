@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# One-liner installer for l2-meta-harness
+# One-liner installer for metaharness
 set -euo pipefail
 
-echo "==> Installing l2-meta-harness in editable mode..."
+echo "==> Installing metaharness in editable mode..."
 python3 -m pip install --upgrade pip
 python3 -m pip install -e .
 

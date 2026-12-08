@@ -1,15 +1,15 @@
-"""1:1 pure-Python fallback for l2_meta_harness.rust_core."""
+"""1:1 pure-Python fallback for metaharness.rust_core."""
 
 from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
 
-from l2_meta_harness.eval import MetaHarness
+from metaharness.eval import MetaHarness
 
 
 def evaluate_directory_py(root_dir: Path | str) -> dict[str, Any]:
-    """Pure-Python single-pass directory evaluator matching l2-meta-harness-rs."""
+    """Pure-Python single-pass directory evaluator matching metaharness-rs."""
     res = MetaHarness(root_dir).eval()
     return {
         "ok": True,

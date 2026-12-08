@@ -1,4 +1,4 @@
-"""Fuzzing harnesses for l2_meta_harness (atheris-compatible + >=300 adversarial inputs)."""
+"""Fuzzing harnesses for metaharness (atheris-compatible + >=300 adversarial inputs)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import random
 import tempfile
 from pathlib import Path
 
-from l2_meta_harness import MetaHarness
+from metaharness import MetaHarness
 
 try:
     import atheris  # type: ignore[import-not-found]

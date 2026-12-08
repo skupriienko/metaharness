@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/Kilo-Org/kilocode/main/schemas/kilo.json",
   "version": "1.0.0",
-  "name": "l2-meta-harness",
+  "name": "metaharness",
   "description": "Level-2 Recursive Meta-Harness & Drift Evaluator for AI Agent Rules and Skills (Harness²)",
   "tools": [
     {
@@ -11,6 +11,6 @@
     }
   ],
   "rules": [
-    ".kilo/rules/l2-meta-harness.md"
+    ".kilo/rules/metaharness.md"
   ]
 }

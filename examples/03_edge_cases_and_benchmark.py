@@ -1,4 +1,4 @@
-"""Edge cases and Rust/Python benchmark for l2_meta_harness."""
+"""Edge cases and Rust/Python benchmark for metaharness."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from l2_meta_harness.rust_core import (
+from metaharness.rust_core import (
     evaluate_directory,
     evaluate_directory_py,
     is_rust_available,

@@ -1,4 +1,4 @@
-"""Property-based tests and Rust<->Python parity for l2_meta_harness."""
+"""Property-based tests and Rust<->Python parity for metaharness."""
 
 from __future__ import annotations
 
@@ -9,8 +9,8 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from hypothesis.stateful import RuleBasedStateMachine, rule
 
-from l2_meta_harness import MetaHarness
-from l2_meta_harness.rust_core import (
+from metaharness import MetaHarness
+from metaharness.rust_core import (
     evaluate_directory,
     evaluate_directory_py,
     is_rust_available,

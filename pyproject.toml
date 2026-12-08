@@ -3,9 +3,9 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "l2-meta-harness"
-version = "1.1.0"
-description = "Level-2 Recursive Meta-Harness & Drift Evaluator for AI Agent Rules and Skills (Harness^2)"
+name = "metaharness"
+version = "1.1.1"
+description = "Prevents AI agent context bloat and silent hook truncation by auditing skill byte ceilings, rule token budgets, and 8,000-char hook limits in a single pass."
 readme = "README.md"
 authors = [
   { name = "Serhii Kupriienko", email = "61395455+skupriienko@users.noreply.github.com" }
@@ -46,12 +46,12 @@ dev = [
 ]
 
 [project.scripts]
-meta-harness = "l2_meta_harness.cli:main"
+meta-harness = "metaharness.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/skupriienko/l2-meta-harness"
-Repository = "https://github.com/skupriienko/l2-meta-harness"
-Issues = "https://github.com/skupriienko/l2-meta-harness/issues"
+Homepage = "https://github.com/skupriienko/metaharness"
+Repository = "https://github.com/skupriienko/metaharness"
+Issues = "https://github.com/skupriienko/metaharness/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -69,7 +69,7 @@ markers = [
 ]
 
 [tool.mutmut]
-paths_to_mutate = ["src/l2_meta_harness/"]
+paths_to_mutate = ["src/metaharness/"]
 tests_dir = ["tests/"]
 also_copy = ["pyproject.toml", "README.md", "LICENSE", "examples/"]
 pytest_add_cli_args = ["-p", "no:randomly", "-p", "no:cacheprovider"]

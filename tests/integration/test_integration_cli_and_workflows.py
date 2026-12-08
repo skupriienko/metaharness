@@ -7,13 +7,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-from l2_meta_harness.rust_core import evaluate_directory, is_rust_available
+from metaharness.rust_core import evaluate_directory, is_rust_available
 
 
 def test_cli_pass_and_drift(tmp_path: Path) -> None:
     (tmp_path / "AGENTS.md").write_text("# Agents\nKeep it concise.\n", encoding="utf-8")
     proc_ok = subprocess.run(
-        [sys.executable, "-m", "l2_meta_harness.cli", str(tmp_path), "--json"],
+        [sys.executable, "-m", "metaharness.cli", str(tmp_path), "--json"],
         capture_output=True,
         text=True,
         check=True,
@@ -25,7 +25,7 @@ def test_cli_pass_and_drift(tmp_path: Path) -> None:
     hooks.mkdir()
     (hooks / "big_hook.sh").write_text("z" * 8005, encoding="utf-8")
     proc_drift = subprocess.run(
-        [sys.executable, "-m", "l2_meta_harness.cli", str(tmp_path), "--json"],
+        [sys.executable, "-m", "metaharness.cli", str(tmp_path), "--json"],
         capture_output=True,
         text=True,
         check=False,

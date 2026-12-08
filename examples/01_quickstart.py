@@ -1,11 +1,11 @@
-"""Quickstart example for l2_meta_harness."""
+"""Quickstart example for metaharness."""
 
 from __future__ import annotations
 
 import tempfile
 from pathlib import Path
 
-from l2_meta_harness import MetaHarness
+from metaharness import MetaHarness
 
 
 def main() -> None:

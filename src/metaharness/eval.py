@@ -1,4 +1,4 @@
-"""l2_meta_harness — Level-2 Recursive Meta-Harness Evaluator."""
+"""metaharness — Level-2 Recursive Meta-Harness Evaluator."""
 
 from __future__ import annotations
 

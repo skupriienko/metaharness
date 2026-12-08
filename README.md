@@ -1,10 +1,11 @@
-# l2-meta-harness
+# metaharness
 
-[![CI](https://github.com/skupriienko/l2-meta-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/l2-meta-harness/actions)
+[![Version](https://img.shields.io/badge/version-1.1.1-blue.svg)](https://github.com/skupriienko/metaharness/releases)
+[![CI](https://github.com/skupriienko/metaharness/actions/workflows/ci.yml/badge.svg)](https://github.com/skupriienko/metaharness/actions)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Agent rulebooks silently bloat past context budgets, skills exceed 24 KB, and hook scripts get silently truncated at 8,000 characters. `l2-meta-harness` audits rules, skills, and hooks in a single pass—with an optional pure-safe Rust streaming UTF-8 counter—and exits non-zero on drift.
+Agent rulebooks silently bloat past context budgets, skills exceed 24 KB, and hook scripts get silently truncated at 8,000 characters. `metaharness` audits rules, skills, and hooks in a single pass—with an optional pure-safe Rust streaming UTF-8 counter—and exits non-zero on drift.
 
 ---
 
@@ -14,7 +15,7 @@ Agent rulebooks silently bloat past context budgets, skills exceed 24 KB, and ho
 pip install -e .
 ```
 
-Optional Rust acceleration (`l2-meta-harness-rs` binary):
+Optional Rust acceleration (`metaharness-rs` binary):
 
 ```bash
 cargo build --release --manifest-path rust/Cargo.toml
@@ -25,7 +26,7 @@ cargo build --release --manifest-path rust/Cargo.toml
 ## Quickstart
 
 ```python
-from l2_meta_harness import EvalResult, MetaHarness
+from metaharness import EvalResult, MetaHarness
 
 result: EvalResult = MetaHarness("./.ai").eval()
 print(result.status, result.rules_tokens_approx, result.oversized_hooks_count)
@@ -54,16 +55,26 @@ meta-harness ./.ai --json
 
 ## When NOT to Use
 
-- **Exact model-specific BPE tokenization:** `l2-meta-harness` uses the deterministic `chars // 4` heuristic for fast budget gating; use `tiktoken` if exact token counts are required.
+- **Exact model-specific BPE tokenization:** `metaharness` uses the deterministic `chars // 4` heuristic for fast budget gating; use `tiktoken` if exact token counts are required.
 - **Semantic contradiction detection:** It enforces structural size and budget ceilings, not whether two rule files give conflicting instructions.
 
 ---
+
+## Technical Architecture & Specialist Reference
+
+- **Single-Pass Streaming Audit:** Walks `skills/`, `rules/`, and `hooks/` directories in bounded memory, computing exact UTF-8 byte/char counts and `chars // 4` token estimates.
+- **Pure-Safe Rust Worker:** `rust/Cargo.toml` (`#![forbid(unsafe_code)]`) builds `metaharness-rs` (`--worker` stdio mode) for fast directory traversal and UTF-8 counting, with a pure-Python fallback when the binary is absent.
+- **Specifications:** See [docs/spec.md](docs/spec.md) and [docs/ARCHITECTURE_AND_RATIONALE.md](docs/ARCHITECTURE_AND_RATIONALE.md).
 
 ## Documentation & Examples
 
 - [Architecture & Rationale](docs/ARCHITECTURE_AND_RATIONALE.md)
 - [Usage & Examples](docs/USAGE_AND_EXAMPLES.md)
 - [Runnable Examples](examples/README.md)
+
+## Maintainer
+
+Serhii Kupriienko (@skupriienko) — https://github.com/skupriienko · https://skupriienko.github.io/
 
 ## License
 

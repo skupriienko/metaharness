@@ -7,6 +7,6 @@ Previous versions ran separate `rglob("SKILL.md")` and `rglob("*.md")` passes, w
 2. Files under `hooks/` -> checked against `MAX_HOOK_CHARS` (8,000 UTF-8 characters).
 3. `.md` files under `rules/` or named `AGENTS.md` / `GEMINI.md` -> bounded by `MAX_RULE_FILE_BYTES` (500 KB) and summed into `rules_tokens_approx`.
 
-## 2. Pure Safe Rust Core (`l2-meta-harness-rs`)
+## 2. Pure Safe Rust Core (`metaharness-rs`)
 
 `rust/src/lib.rs` enforces `#![forbid(unsafe_code)]` with zero external crates. It performs a single-pass `std::fs::read_dir` walk and streams UTF-8 codepoint counts over 8 KB buffers, communicating via `--worker` length-prefixed UTF-8 frames.

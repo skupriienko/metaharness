@@ -1,4 +1,4 @@
-"""Persistent length-prefixed UTF-8 pipe worker for l2-meta-harness-rs."""
+"""Persistent length-prefixed UTF-8 pipe worker for metaharness-rs."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import threading
 from pathlib import Path
 from typing import Any
 
-from l2_meta_harness.rust_core.fallback import evaluate_directory_py
+from metaharness.rust_core.fallback import evaluate_directory_py
 
 
 def _find_binary() -> Path | None:
@@ -23,14 +23,14 @@ def _find_binary() -> Path | None:
 
     repo_root = Path(__file__).resolve().parents[3]
     for profile in ("release", "debug"):
-        candidate = repo_root / "rust" / "target" / profile / "l2-meta-harness-rs"
+        candidate = repo_root / "rust" / "target" / profile / "metaharness-rs"
         if candidate.is_file():
             return candidate
         exe_candidate = candidate.with_suffix(".exe")
         if exe_candidate.is_file():
             return exe_candidate
 
-    which_path = shutil.which("l2-meta-harness-rs")
+    which_path = shutil.which("metaharness-rs")
     return Path(which_path) if which_path else None
 
 
@@ -113,7 +113,7 @@ _DEFAULT_WORKER = RustWorker()
 
 
 def is_rust_available() -> bool:
-    """Return True if the compiled l2-meta-harness-rs binary is available."""
+    """Return True if the compiled metaharness-rs binary is available."""
     return _DEFAULT_WORKER.available
 
 

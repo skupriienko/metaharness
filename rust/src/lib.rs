@@ -266,7 +266,7 @@ mod tests {
     fn test_worker_protocol_roundtrip() {
         let ping = handle_worker_request("PING");
         assert!(ping.contains("\"ok\":true"));
-        let eval = handle_worker_request("EVAL_DIR\n/nonexistent_l2_meta_harness_dir");
+        let eval = handle_worker_request("EVAL_DIR\n/nonexistent_metaharness_dir");
         assert!(eval.contains("\"status\":\"PASS\""));
     }
 }

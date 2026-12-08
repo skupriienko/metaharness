@@ -3,7 +3,7 @@
 use std::env;
 use std::io::{self, BufRead, BufReader, Read, Write};
 
-use l2_meta_harness_rs::{handle_worker_request, VERSION};
+use metaharness_rs::{handle_worker_request, VERSION};
 
 fn run_worker() -> io::Result<()> {
     let stdin = io::stdin();
@@ -46,7 +46,7 @@ fn run_worker() -> io::Result<()> {
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.iter().any(|a| a == "--version") {
-        println!("l2-meta-harness-rs {}", VERSION);
+        println!("metaharness-rs {}", VERSION);
         return;
     }
     if args.iter().any(|a| a == "--worker") {
@@ -56,5 +56,5 @@ fn main() {
         }
         return;
     }
-    println!("l2-meta-harness-rs {} (use --version or --worker)", VERSION);
+    println!("metaharness-rs {} (use --version or --worker)", VERSION);
 }
