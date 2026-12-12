@@ -4,4 +4,4 @@ version = 4
 
 [[package]]
 name = "metaharness-rs"
-version = "1.1.1"
+version = "1.1.2"

@@ -1,6 +1,6 @@
 [package]
 name = "metaharness-rs"
-version = "1.1.1"
+version = "1.1.2"
 edition = "2021"
 license = "MIT"
 description = "Pure safe Rust single-pass directory walker and streaming UTF-8 token/byte/char counter"

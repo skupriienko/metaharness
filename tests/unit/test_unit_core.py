@@ -16,7 +16,7 @@ from metaharness import (
 
 
 def test_exports_and_version() -> None:
-    assert __version__ == "1.1.1"
+    assert __version__ == "1.1.2"
     assert MAX_HOOK_CHARS == 8_000
     assert MAX_SKILL_BYTES == 24_576
     hook = OversizedHook(path="hooks/pre.py", char_count=8001)

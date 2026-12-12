@@ -11,7 +11,7 @@ from metaharness.eval import (
     OversizedSkill,
 )
 
-__version__ = "1.1.1"
+__version__ = "1.1.2"
 
 __all__ = [
     "MAX_HOOK_CHARS",
