@@ -122,9 +122,7 @@ class MetaHarness:
                     try:
                         size = fpath.stat().st_size
                         if size > MAX_RULE_FILE_BYTES:
-                            oversized_hooks.append(
-                                OversizedHook(path=rel_path, char_count=size)
-                            )
+                            oversized_hooks.append(OversizedHook(path=rel_path, char_count=size))
                             findings.append(
                                 f"Oversized hook: {rel_path} ({size} > {MAX_HOOK_CHARS})"
                             )

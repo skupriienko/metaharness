@@ -17,7 +17,10 @@ from metaharness.rust_core import (
 )
 
 
-@given(rule_chars=st.integers(min_value=0, max_value=2000), hook_chars=st.integers(min_value=0, max_value=9000))
+@given(
+    rule_chars=st.integers(min_value=0, max_value=2000),
+    hook_chars=st.integers(min_value=0, max_value=9000),
+)
 @settings(max_examples=10, deadline=None)
 def test_rust_python_parity_eval(rule_chars: int, hook_chars: int) -> None:
     with tempfile.TemporaryDirectory() as tmp:
@@ -57,5 +60,7 @@ class HarnessStateMachine(RuleBasedStateMachine):
         self._tmp.cleanup()
 
 
-HarnessStateMachine.TestCase.settings = settings(max_examples=5, stateful_step_count=5, deadline=None)
+HarnessStateMachine.TestCase.settings = settings(
+    max_examples=5, stateful_step_count=5, deadline=None
+)
 TestHarnessStateful = HarnessStateMachine.TestCase

@@ -30,8 +30,8 @@ def main() -> None:
 
         print(
             f"Rust available: {is_rust_available()} | "
-            f"py_status={py_res['status']} ({t_py*1000:.2f}ms) | "
-            f"rs_status={rs_res['status']} ({t_rs*1000:.2f}ms)"
+            f"py_status={py_res['status']} ({t_py * 1000:.2f}ms) | "
+            f"rs_status={rs_res['status']} ({t_rs * 1000:.2f}ms)"
         )
 
 
