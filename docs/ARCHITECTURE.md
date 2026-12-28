@@ -1,103 +1,116 @@
-# metaharness — Architecture
+# `metaharness` Architecture (`v1.1.1`)
 
-`metaharness` performs a single-pass streaming audit of agent `skills/`, `rules/`, and `hooks/` directories to enforce budget ceilings (`MAX_SKILL_BYTES = 24_576`, `MAX_RULES_TOKENS = 20_000`, `MAX_HOOK_CHARS = 8_000`) and exits non-zero on drift.
+`metaharness` is a single-pass static budget and drift auditor for AI coding-agent harnesses (`.ai/` directories containing rules, `SKILL.md` bundles, and hook scripts). It pairs a clean Python API (`MetaHarness`, `EvalResult`) and CLI (`meta-harness`) with an optional Pure Safe Rust streaming UTF-8 counter (`metaharness-rs`) to catch silent truncation and context bloat before they break live agent sessions.
 
-## System Topology
-
-```text
-.ai/ (skills/, rules/, hooks/)
-  -> Single-Pass Streaming Walker:
-       - Rust (metaharness-rs --worker): #![forbid(unsafe_code)],
-         streaming UTF-8 byte/char counter over stdio
-       - Python fallback: identical counting when binary absent
-  -> Budget Evaluator (chars // 4 token approx)
-  -> EvalResult / evaluate() JSON
-  -> CLI (`meta-harness [PATH] [--json]`, exit 1 on DRIFT)
-```
-
-## Key Design Decisions
-
-1. **Deterministic Heuristic Gating:** Uses `chars // 4` for fast, zero-dependency rule token budgeting without downloading external tokenizer vocabularies.
-2. **Bounded-Memory Streaming:** Counts UTF-8 bytes and characters in a single pass across `skills/`, `rules/`, and `hooks/`.
-3. **Pure-Safe Rust Worker:** `metaharness-rs` (`#![forbid(unsafe_code)]`) provides fast directory traversal with an automatic pure-Python fallback.
-
-## Failure Modes & Mitigations (FMEA)
-
-| Failure Mode | Impact | Mitigation |
-| :--- | :--- | :--- |
-| Silent rulebook bloat | Context window exhaustion | `MAX_RULES_TOKENS = 20_000` gate, exits 1 on `DRIFT` |
-| Oversized `SKILL.md` | Agent loader truncation | `MAX_SKILL_BYTES = 24_576` check |
-| Hook script > 8,000 chars | Silent platform stdout drop | `MAX_HOOK_CHARS = 8_000` check |
-| Rust worker unavailable | Runtime error | Automatic pure-Python fallback |
-
-See also: [spec.md](spec.md), [ARCHITECTURE_AND_RATIONALE.md](ARCHITECTURE_AND_RATIONALE.md), and [COMPETITIVE_RESEARCH.md](COMPETITIVE_RESEARCH.md).
-
-## System Topology & Dual-Plane Pipeline
+## 1. Single-Pass Audit Pipeline
 
 ```text
-+-----------------------+     +----------------------------+     +-----------------------+
-|  Input Payload / CLI  | --> |  Validation & Parsing      | --> |  Structured Receipt   |
-|  Files / stdin / MCP  |     |  Deterministic Gate Rules  |     |  JSON / SARIF / Exit  |
-+-----------------------+     +----------------------------+     +-----------------------+
-                                           |
-  -> Rust Worker (`rust/`, `#![forbid(unsafe_code)]`) / 1:1 Python Fallback
-                                           v
-                              +----------------------------+
-                              |  Evidence & Audit Output   |
-                              |  Zero Implicit Side-Effect |
-                              +----------------------------+
+  Target Harness Directory (e.g., ./.ai/)
+        |
+        v  1. Single-Pass Filesystem Walk
+  +-------------------------------------------------------------------+
+  |  rules/*.md        --> UTF-8 chars // 4  <= MAX_RULES_TOKENS      |
+  |                        (20,000 approx tokens)                     |
+  |  skills/*/SKILL.md --> byte size         <= MAX_SKILL_BYTES       |
+  |                        (24,576 bytes / 24 KB)                     |
+  |  hooks/*           --> UTF-8 char count  <= MAX_HOOK_CHARS        |
+  |                        (8,000 characters)                         |
+  +-------------------------------------------------------------------+
+        |
+        v  2. Counter Backend (Pure Python fallback OR metaharness-rs)
+  EvalResult(status, rules_tokens_approx, oversized_hooks_count, ...)
+        |
+        v  3. Decision Gate (CLI exit 0 on OK | exit 1 on DRIFT)
+  meta-harness ./.ai --json   |   MetaHarness("./.ai").eval()
 ```
 
-## Module Layout
+## 2. Core Components & Real API Surface
 
-- `docs/` — Repository module directory.
-- `examples/` — Repository module directory.
-- `rust/` — Repository module directory.
-- `scripts/` — Repository module directory.
-- `src/` — Repository module directory.
-- `tests/` — Repository module directory.
+| Surface | Symbol / Constant | Value / Signature | Purpose |
+| :--- | :--- | :--- | :--- |
+| **Auditor Class** | `metaharness.MetaHarness` | `MetaHarness(root_dir).eval() -> EvalResult` | Single-pass scan of rules, skills, and hooks |
+| **Dict Export** | `MetaHarness.evaluate` | `() -> dict[str, Any]` | JSON-serializable audit dictionary |
+| **Result Model** | `metaharness.EvalResult` | `status`, `rules_tokens_approx`, `oversized_hooks_count` | Structured audit verdict |
+| **Skill Budget** | `MAX_SKILL_BYTES` | `24_576` (24 KB) | Hard upper bound on each `SKILL.md` file |
+| **Rules Budget** | `MAX_RULES_TOKENS` | `20_000` (`chars // 4`) | Approximate token budget for active rules |
+| **Hook Budget** | `MAX_HOOK_CHARS` | `8_000` UTF-8 chars | Hard ceiling preventing silent CLI truncation |
+| **CLI Binary** | `meta-harness` | `meta-harness [PATH] [--json]` | CI drift gate (exits `1` on `DRIFT`) |
+| **Rust Worker** | `metaharness-rs` | `rust/Cargo.toml` (`#![forbid(unsafe_code)]`) | Streaming UTF-8 character counter |
 
-## Execution Flow & Invariants
+## 3. Why Three Separate Budgets Matter
 
-1. **Deterministic Input Normalization:** Every input payload is normalized prior to evaluation so repeated runs produce identical digests and exit codes.
-2. **Local-First Execution Boundary:** Core checks run offline in CI/CD without mandatory external cloud API calls or hidden network egress.
-3. **Explicit Exit-Code Contract:** Exit `0` indicates conformance; non-zero exits signal actionable rule violations or malformed input.
-4. **Read-Only Audit Default:** Inspection and validation commands never mutate source artifacts in place unless an explicit write flag is passed.
-5. **Bounded Output Budget:** Machine-facing CLI/MCP payloads respect deterministic character ceilings suitable for agent hook consumption.
-6. **Zero Implicit Secrets:** Reports redact or omit sensitive credential material from diagnostic output.
-7. **Schema & Spec Alignment:** Behavioral rules mirror `docs/spec.md` (where present) and `README.md` CLI/API contracts.
-8. **Fallback Parity:** Optional accelerated backends maintain exact behavioral parity with the pure-Python path.
+1. **`MAX_RULES_TOKENS = 20_000`:** Active rulebooks are loaded on nearly every turn; unchecked growth quietly crowds out working code, test output, and tool schemas inside the context window.
+2. **`MAX_SKILL_BYTES = 24_576`:** Oversized `SKILL.md` files degrade progressive-disclosure routing and dilute step-by-step instructions. Large reference material belongs in linked `references/` files.
+3. **`MAX_HOOK_CHARS = 8_000`:** Many coding-agent CLI harnesses silently truncate hook stdout above ~8,000 characters, dropping trailing JSON decisions or security warnings without raising an error.
 
-## AIAG-VDA FMEA Failure Mode Matrix
+## 4. Dual-Backend UTF-8 Counting
 
-| Failure Mode | Potential Effect | Severity | Occurrence | Detection | Mitigation |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| Malformed input payload | Crash or ambiguous exit code | High | Medium | High | Strict schema/type validation before rule evaluation |
-| Rule drift between docs and code | False pass or false fail in CI | High | Low | Medium | Automated test suite + `docs/spec.md` alignment |
-| Silent truncation of diagnostic output | Hidden critical violation | High | Low | High | Deterministic bounded summaries with explicit counts |
-| Non-deterministic ordering of findings | Flaky diffs in PR checks | Medium | Low | High | Stable sorted output keys and deterministic hashing |
-| Missing optional accelerator binary | Broken local/CI invocation | Medium | Medium | High | Automatic pure-Python fallback path |
-| Misuse outside domain scope | Over-trusting static checks | Medium | Medium | Medium | Explicit `When NOT to Use` section in `README.md` |
-| Unbounded input size / DoS | Excessive CPU or RAM usage | High | Low | Medium | Streaming or bounded size guards on input files |
-| Stale rule catalog / standard edition | Regulatory or policy mismatch | High | Medium | Medium | Versioned catalog metadata & `CHANGELOG.md` tracking |
+UTF-8 character count differs from raw byte length whenever rules, comments, or multilingual docs contain non-ASCII characters (em-dashes, box-drawing characters, Cyrillic, CJK). `metaharness-rs` streams files safely in pure Rust (`#![forbid(unsafe_code)]`) to count exact Unicode scalar values without loading massive files into Python memory. When the binary is absent, Python computes the exact same character and byte counts with zero third-party dependencies.
 
-## Performance & Operational Notes
+## 5. AIAG-VDA FMEA Controls
 
-- **Cold Start:** Designed for fast single-invocation CLI execution inside pre-commit hooks and CI runners.
-- **Memory Profile:** Bounded memory footprint proportional to the active input artifact size.
-- **Concurrency:** Stateless per-invocation checks can run safely in parallel across disjoint files or repositories.
-- **Observability:** Structured JSON / SARIF outputs integrate cleanly with GitHub Code Scanning and automated release gates.
+| Failure Mode | Potential Effect | Severity | Detection / Control | Mitigation |
+| :--- | :--- | :-: | :--- | :--- |
+| Rulebook exceeds `20,000` approx tokens | Context starvation / lost instructions | High | `MAX_RULES_TOKENS` check (`chars // 4`) | Return `DRIFT` & exit `1` |
+| `SKILL.md` exceeds `24,576` bytes | Diluted instructions / slow loading | Medium | `MAX_SKILL_BYTES` check | Move detail into `references/` |
+| Hook script/output exceeds `8,000` chars | Silent truncation by agent harness | Critical | `MAX_HOOK_CHARS` UTF-8 char check | Flag `oversized_hooks_count > 0` |
+| Non-ASCII byte vs char confusion | False negative/positive on hook size | Medium | Streaming UTF-8 scalar count | Parity between Python & `metaharness-rs` |
+| Missing Rust binary in CI | Aborted audit | Low | Automatic Python stdlib fallback | Zero-dependency execution |
+| Invalid UTF-8 bytes in rule/hook | Crash during scan | Medium | Explicit error handling / strict decode | Report offending path clearly |
+| Non-deterministic CI gating | Flaky PR checks | Medium | Pure local filesystem audit | Zero network or LLM calls |
+| Silent pass on drift | Broken production harness | High | Non-zero exit code (`1`) on `DRIFT` | Enforce `meta-harness` in CI |
 
-## Verification Gates
+## 6. Design Trade-Offs
 
-Run the repository's native test and static-check toolchain before releasing:
+- **Why `chars // 4` instead of loading a BPE tokenizer?** Tokenizers add tens of megabytes of dependencies and model-specific drift (OpenAI vs Anthropic vs Gemini). `chars // 4` provides a fast, zero-dependency, vendor-neutral budget heuristic.
+- **Why single-pass static auditing?** Running `meta-harness` in CI takes milliseconds and requires no API keys, Docker containers, or LLM calls—complementing heavyweight eval suites like `Inspect AI` and `DeepEval`.
+- **Why optional Rust?** Streaming UTF-8 counting in `metaharness-rs` keeps large multi-hundred-skill repositories fast while keeping Python-only installs frictionless.
 
-```bash
-# Example verification sequence (adapt to repo extras)
-pytest -q
-ruff check .
-```
+## 7. Operational & CI Integration Checklist
 
-- Confirm `README.md`, `docs/ARCHITECTURE.md`, and `docs/COMPETITIVE_RESEARCH.md` agree on CLI flags and scope.
-- Confirm no secrets, private tokens, or unredacted customer payloads exist in fixtures or examples.
-- Track `metaharness` (oss track) license compliance per `LICENSE` and any commercial companion terms.
+- Run `meta-harness ./.ai --json` in pre-commit hooks and GitHub Actions pull-request gates.
+- Fail the build whenever `result.status == "DRIFT"` (exit code `1`).
+- Keep `rules/*.md` focused on invariant constraints; move prose manuals to `docs/`.
+- Keep `SKILL.md` under `24,576` bytes using progressive-disclosure subdirectories.
+- Ensure hook scripts emit compact JSON well under `8,000` UTF-8 characters.
+- Verify `metaharness-rs` builds cleanly with `cargo build --release --manifest-path rust/Cargo.toml` when using Rust acceleration.
+- Keep `evaluate()` JSON schema stable for downstream dashboard and observability tools.
+- Never embed credentials or machine-specific paths inside audited harness directories.
+
+## 8. Packaging & Layout
+
+- `pyproject.toml`: Python `>= 3.10` package configuration and `meta-harness` CLI entrypoint.
+- `rust/Cargo.toml`: Optional `#![forbid(unsafe_code)]` Rust crate building `metaharness-rs`.
+- `src/metaharness/`: `MetaHarness`, `EvalResult`, budget constants, and CLI runner.
+- `tests/`: Automated unit and integration tests covering budget boundaries and UTF-8 edge cases.
+
+## 9. Related Documentation
+
+- [README.md](../README.md) — Quickstart, budget constants, and CLI/API reference.
+- [COMPETITIVE_RESEARCH.md](COMPETITIVE_RESEARCH.md) — Comparison vs `Inspect AI`, `Promptfoo`, `DeepEval`, `SWE-bench`, and *Meta-Harness* (`arXiv:2603.28052`).
+
+## 10. Extension Boundaries
+
+- Do **not** expand `metaharness` into a live LLM-as-a-judge or container sandbox evaluator; use `Inspect AI`, `Promptfoo`, or `DeepEval` for behavioral scoring.
+- Keep budget constants explicit and exported (`MAX_SKILL_BYTES`, `MAX_RULES_TOKENS`, `MAX_HOOK_CHARS`) so downstream tools can import them directly.
+- Preserve strict zero-network, zero-telemetry offline execution across all subcommands.
+- Maintain exact parity between the pure-Python counter and `metaharness-rs` on multi-byte UTF-8 fixtures.
+- Add regression fixtures under `tests/` whenever introducing new file-type checks or exit-code semantics.
+- Document any future budget threshold changes clearly in release notes before bumping major versions.
+- Ensure `--json` output remains strictly valid UTF-8 JSON with no ANSI escape sequences.
+- Support auditing arbitrary relative or absolute target directories via `[PATH]`.
+- Keep startup time minimal so `meta-harness` remains viable inside synchronous git hooks.
+- Re-verify all CLI flags against `README.md` before every release tag.
+- Treat `DRIFT` verdicts as fail-closed CI blockers rather than ignorable warnings.
+- Never mutate files inside the audited directory; `metaharness` is strictly read-only.
+
+## Additional Audit Invariants
+
+- Single-pass walk skips binary artifacts outside audited rule, skill, and hook folders.
+- Streaming UTF-8 counting avoids peak RAM spikes on large documentation trees.
+- Exit code `0` signals clean compliance; exit code `1` signals budget drift.
+- JSON output includes exact measured counts so CI comments can display precise deltas.
+- Zero external runtime dependencies in `pyproject.toml`.
+- Compatible with Python `3.10+` across Linux, WSL2, and macOS.
+- Deterministic results regardless of locale or filesystem ordering.
+- Clean separation between static budget checks (`metaharness`) and live evals (`Inspect AI`).
