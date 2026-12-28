@@ -5,6 +5,10 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
+**Audit agent rules, `SKILL.md` bundles, and hook scripts in a single pass with a Pure Safe Rust UTF-8 counter before silent truncation breaks your harness.**
+
+## The Problem
+
 Agent rulebooks silently bloat past context budgets, skills exceed 24 KB, and hook scripts get silently truncated at 8,000 characters. `metaharness` audits rules, skills, and hooks in a single pass—with an optional pure-safe Rust streaming UTF-8 counter—and exits non-zero on drift.
 
 ---
@@ -53,6 +57,16 @@ meta-harness ./.ai --json
 
 ---
 
+## Competitive Comparison Matrix
+
+| Tool / Ecosystem | Skill Byte Cap (`24 KB`) | Rule Token Budget | Hook Char Cap (`8,000`) | Rust Core | Runtime Deps |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **`metaharness`** | Yes | Yes (`chars // 4`) | Yes | Yes (`forbid(unsafe_code)`) | 0 (stdlib) |
+| **Shell `wc -c` Scripts** | Manual | No | Manual | No | Coreutils |
+| **`tiktoken` alone** | No | Exact BPE only | No | No | Rust/Python |
+
+See [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for full details and verified citations.
+
 ## When NOT to Use
 
 - **Exact model-specific BPE tokenization:** `metaharness` uses the deterministic `chars // 4` heuristic for fast budget gating; use `tiktoken` if exact token counts are required.
@@ -68,7 +82,9 @@ meta-harness ./.ai --json
 
 ## Documentation & Examples
 
+- [Architecture](docs/ARCHITECTURE.md)
 - [Architecture & Rationale](docs/ARCHITECTURE_AND_RATIONALE.md)
+- [Competitive Research](docs/COMPETITIVE_RESEARCH.md)
 - [Usage & Examples](docs/USAGE_AND_EXAMPLES.md)
 - [Runnable Examples](examples/README.md)
 
